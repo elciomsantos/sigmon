@@ -54,6 +54,17 @@ try {
         $params[':secretaria_id'] = $usuarioSecretariaId;
     }
 
+    // Endereco exibido no formulario de edicao: usa os valores gravados no alarme
+    // e, quando vazios, o local vinculado (por alarme_local_id ou pela conta).
+    // A subquery evita duplicar linhas quando mais de um local usa a mesma conta.
+    $extraJoins .= " LEFT JOIN (
+            SELECT alarme_conta, MIN(id) AS local_id
+            FROM locais
+            WHERE alarme_conta IS NOT NULL
+            GROUP BY alarme_conta
+        ) lc ON lc.alarme_conta = a.conta
+        LEFT JOIN locais l ON l.id = COALESCE(a.alarme_local_id, lc.local_id)";
+
     if ($id > 0) {
         $where[] = 'a.id = :id';
         $params[':id'] = $id;
@@ -175,6 +186,11 @@ try {
             a.local,
             a.endereco,
             a.numero,
+            COALESCE(NULLIF(a.bairro, ''), l.bairro) AS bairro,
+            COALESCE(NULLIF(a.cidade, ''), l.cidade) AS cidade,
+            COALESCE(NULLIF(a.uf, ''), l.uf) AS uf,
+            COALESCE(NULLIF(a.cep, ''), l.cep) AS cep,
+            COALESCE(a.alarme_local_id, lc.local_id) AS local_id,
             a.pgm1,
             a.pgm2,
             a.mac,
