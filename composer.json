@@ -6,7 +6,7 @@
     "require": {
         "php": ">=8.5.12",
         "monolog/monolog": "^3.10",
-        "sentry/sentry": "^4.30"
+        "sentry/sentry": "^5.0"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.0",
